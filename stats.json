@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-14 04:55:04 UTC",
+  "generated": "2026-12-14 10:13:21 UTC",
   "total_sources": 30,
-  "live": 26,
-  "carried": 0,
+  "live": 25,
+  "carried": 1,
   "offline": 0,
-  "errors": 4
+  "errors": 5
 }
