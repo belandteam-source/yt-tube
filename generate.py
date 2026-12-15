@@ -4,7 +4,11 @@ import random
 import re
 import os
 import json
+import subprocess
+from collections import Counter
 from datetime import datetime, timezone
+
+import requests
 
 EXPIRE_RE = re.compile(r'[?&/]expire[=/](\d{10})')
 MIN_CARRY_SECONDS = 1800   # carry a previous URL only if it has >=30 min of life left
@@ -16,11 +20,78 @@ CLIENT_CHAIN = [
     ('yt-dlp default', None),
 ]
 
+# Retry rounds for channels that failed round 1:
+#   round 2 = new Cloudflare WARP IP (only if at least this many look blocked)
+#   round 3 = residential proxy from the YT_PROXY secret (if set)
+ROTATE_IF_FAILED_AT_LEAST = 3
+MAX_RUNTIME = 33 * 60          # don't start more retries after this many seconds
+PROXY_TRIES_PER_CHANNEL = 2    # different proxies tried per channel in round 3
+
+# Errors that mean "channel isn't live right now" - retrying from another IP won't help
+NOT_LIVE_HINTS = ('not currently live', 'will begin', 'premieres in', 'does not exist',
+                  'http error 404', 'has ended', 'is offline')
+
+ERRORS_FILE = 'last_errors.json'
+HISTORY_FILE = 'error_history.log'
+HISTORY_KEEP = 300
+NAMES_FILE = 'source_names.json'   # source URL -> channel name (kept so failures show names)
+
+PROXIES = []
+
+
+def load_proxies():
+    """YT_PROXY secret: one or more proxies, separated by newlines/commas.
+    Accepts http://user:pass@host:port, socks5://..., or host:port:user:pass."""
+    out = []
+    for p in re.split(r'[\n,;]+', os.environ.get('YT_PROXY', '')):
+        p = p.strip()
+        if not p:
+            continue
+        if '://' not in p:
+            parts = p.split(':')
+            if len(parts) == 4:
+                p = f'http://{parts[2]}:{parts[3]}@{parts[0]}:{parts[1]}'
+            elif len(parts) == 2:
+                p = f'http://{p}'
+        out.append(p)
+        # hide from Actions logs (the repo is public)
+        print(f'::add-mask::{p}')
+        m = re.match(r'^\w+://([^@/]+)@', p)
+        if m:
+            print(f'::add-mask::{m.group(1)}')
+    return out
+
+
+def sanitize(text):
+    """Never let proxy credentials reach logs or committed files."""
+    text = str(text)
+    for p in PROXIES:
+        text = text.replace(p, '<proxy>')
+    return re.sub(r'(\w+://)[^/\s@]+@', r'\1<creds>@', text)
+
+
+def exit_info(proxy=None):
+    """Which IP/country YouTube sees us from."""
+    try:
+        r = requests.get('https://www.cloudflare.com/cdn-cgi/trace', timeout=12,
+                         proxies={'http': proxy, 'https': proxy} if proxy else None)
+        d = dict(l.split('=', 1) for l in r.text.splitlines() if '=' in l)
+        return {'ip': d.get('ip'), 'loc': d.get('loc'), 'warp': d.get('warp')}
+    except Exception as e:
+        return {'error': sanitize(e)[:150]}
+
+
+def handle_of(url):
+    m = re.search(r'@([^/]+)', url) or re.search(r'/live/([^/?]+)', url)
+    return m.group(1) if m else url
+
+
 class YouTubePlaylistGenerator:
     def __init__(self, cookies_file='cookies.txt'):
         self.cookies_file = cookies_file
         self.cache_file = '.channel_cache.json'
         self.channels_dir = 'channels'
+        self.last_error = ''
         self.load_cache()
         if not os.path.exists(self.channels_dir):
             os.makedirs(self.channels_dir)
@@ -69,8 +140,9 @@ class YouTubePlaylistGenerator:
                         break
         return entries
 
-    def get_stream_info(self, url, clients=None):
+    def get_stream_info(self, url, clients=None, proxy=None):
         """clients=None -> yt-dlp's own default client choice (needs deno + yt-dlp-ejs)."""
+        self.last_error = ''
         ydl_opts = {
             'quiet': False,
             'no_warnings': False,
@@ -98,6 +170,8 @@ class YouTubePlaylistGenerator:
         else:
             # default clients need the webpage/config fetch - don't skip it
             ydl_opts['extractor_args']['youtube'].pop('skip', None)
+        if proxy:
+            ydl_opts['proxy'] = proxy
 
         try:
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -105,6 +179,7 @@ class YouTubePlaylistGenerator:
 
                 if not info:
                     print(f"  ⚫ No info returned")
+                    self.last_error = 'no info returned'
                     return None
 
                 video_id = info.get('id', '')
@@ -132,6 +207,7 @@ class YouTubePlaylistGenerator:
 
                 if not video_formats:
                     print(f"  ⚫ No video formats found")
+                    self.last_error = f'no HLS formats returned (live_status={live_status or "?"}, formats={len(formats)})'
                     return {
                         'status': 'offline',
                         'video_id': video_id,
@@ -175,7 +251,9 @@ class YouTubePlaylistGenerator:
                 }
 
         except Exception as e:
-            print(f"  ❌ Error: {str(e)[:200]}")
+            msg = sanitize(e)
+            self.last_error = msg[:300]
+            print(f"  ❌ Error: {msg[:200]}")
             return None
 
     def generate_playlists(self, channels_data, n_sources):
@@ -272,10 +350,26 @@ class YouTubePlaylistGenerator:
                 'errors': errors
             }, f, indent=2)
 
-        return live_count, carried_main, offline_count, errors
+        return live_count, carried_main, offline_count, errors, carried_list
+
+
+def rotate_warp(script):
+    """Get a fresh Cloudflare WARP account/IP using the workflow's up script."""
+    try:
+        r = subprocess.run(['bash', script], capture_output=True, text=True, timeout=240)
+        tail = (r.stdout + r.stderr).strip().splitlines()[-4:]
+        for l in tail:
+            print(f"    {l}")
+        return r.returncode == 0
+    except Exception as e:
+        print(f"    rotate failed: {e}")
+        return False
 
 
 def main():
+    global PROXIES
+    PROXIES = load_proxies()
+
     if not os.path.exists('streams.txt'):
         print("❌ streams.txt not found")
         return
@@ -283,46 +377,180 @@ def main():
     with open('streams.txt', 'r') as f:
         lines = [l.strip() for l in f if l.strip() and not l.startswith('#')]
 
+    start = time.time()
+    now_utc = datetime.now(timezone.utc)
     print(f"📡 Processing {len(lines)} channels...")
     generator = YouTubePlaylistGenerator()
-    channels_data = []
-    via = {}
 
+    try:
+        with open(NAMES_FILE) as f:
+            source_names = json.load(f)
+    except Exception:
+        source_names = {}
+
+    best = {}                          # source url -> best info so far
+    attempts = {u: [] for u in lines}  # source url -> every failed try
+    via = {}
+    net = {'start': exit_info()}
+    print(f"🌐 Exit IP: {net['start']}")
+    rounds_run = ['main']
+
+    def is_live(info):
+        return bool(info) and info.get('status') == 'live'
+
+    def try_channel(url, rnd, proxy=None, plabel=''):
+        info = best.get(url)
+        for k, (label, clients) in enumerate(CLIENT_CHAIN):
+            if is_live(info):
+                break
+            if k:
+                time.sleep(random.uniform(4, 8) if rnd == 'main' else random.uniform(2, 4))
+            method = label + (f' via {plabel}' if plabel else '')
+            print(f"  🔄 [{rnd}] {method}")
+            res = generator.get_stream_info(url, clients, proxy)
+            if is_live(res):
+                info = res
+                key = label if rnd == 'main' else f'{label} @ {rnd}'
+                via[key] = via.get(key, 0) + 1
+                source_names[url] = res.get('name', '')
+            else:
+                attempts[url].append({'round': rnd, 'method': method,
+                                      'error': generator.last_error or 'unknown error'})
+                if res is not None and info is None:
+                    info = res
+        if info is not None:
+            best[url] = info
+        return info
+
+    def retryable():
+        out = []
+        for u in lines:
+            if is_live(best.get(u)):
+                continue
+            errs = ' '.join(a['error'] for a in attempts[u]).lower()
+            if any(h in errs for h in NOT_LIVE_HINTS):
+                continue
+            out.append(u)
+        return out
+
+    def time_left():
+        return time.time() - start < MAX_RUNTIME
+
+    # ---- Round 1: every channel ----
     for i, url in enumerate(lines, 1):
         print(f"\n[{i}/{len(lines)}] {url}")
         time.sleep(random.uniform(2, 5))
-        info = None
-        for label, clients in CLIENT_CHAIN:
-            if info is not None and info.get('status') == 'live':
+        try_channel(url, 'main')
+
+    # ---- Round 2: new Cloudflare WARP IP, retry only the blocked ones ----
+    retry = retryable()
+    warp_up = os.environ.get('WARP_UP', '')
+    if len(retry) >= ROTATE_IF_FAILED_AT_LEAST and warp_up and os.path.exists(warp_up) and time_left():
+        print(f"\n♻️ {len(retry)} channel(s) look blocked - getting a new Cloudflare WARP IP and retrying them")
+        net['rotated_ok'] = rotate_warp(warp_up)
+        net['after_rotate'] = exit_info()
+        print(f"🌐 Exit IP now: {net['after_rotate']}")
+        rounds_run.append('new WARP IP')
+        for i, url in enumerate(retry, 1):
+            if not time_left():
+                print("⏱️ time budget reached - stopping round 2")
                 break
-            if label != CLIENT_CHAIN[0][0]:
-                time.sleep(random.uniform(4, 8))
-            print(f"  🔄 clients={label}")
-            res = generator.get_stream_info(url, clients)
-            if res is not None and (info is None or res.get('status') == 'live'):
-                info = res
-                if res.get('status') == 'live':
-                    via[label] = via.get(label, 0) + 1
-        if info:
-            channels_data.append(info)
-        else:
-            print("  ❌ All clients failed - previous URL will be carried if still valid")
+            print(f"\n[new IP {i}/{len(retry)}] {url}")
+            time.sleep(random.uniform(1, 3))
+            try_channel(url, 'new WARP IP')
+
+    # ---- Round 3: residential proxy, retry only the still-blocked ones ----
+    retry = retryable()
+    if retry and PROXIES and time_left():
+        print(f"\n🏠 {len(retry)} channel(s) still failing - retrying via residential proxy ({len(PROXIES)} configured)")
+        net['proxy_exit'] = exit_info(PROXIES[0])
+        print(f"🌐 Proxy exit IP: {net['proxy_exit']}")
+        rounds_run.append('proxy')
+        for i, url in enumerate(retry, 1):
+            if not time_left():
+                print("⏱️ time budget reached - stopping round 3")
+                break
+            print(f"\n[proxy {i}/{len(retry)}] {url}")
+            for p in random.sample(PROXIES, min(PROXY_TRIES_PER_CHANNEL, len(PROXIES))):
+                if is_live(best.get(url)):
+                    break
+                try_channel(url, 'proxy', proxy=p, plabel=f'proxy#{PROXIES.index(p) + 1}')
+
+    channels_data = [best[u] for u in lines if u in best]
 
     print("\n🎬 Generating playlists...")
-    live, carried, offline, errors = generator.generate_playlists(channels_data, len(lines))
+    live, carried, offline, errors, carried_list = generator.generate_playlists(channels_data, len(lines))
+
+    # ---- Error log ----
+    failures = []
+    for u in lines:
+        if is_live(best.get(u)):
+            continue
+        name = source_names.get(u) or (best.get(u) or {}).get('name') or handle_of(u)
+        errs = ' '.join(a['error'] for a in attempts[u]).lower()
+        failures.append({
+            'source': u,
+            'name': name,
+            'kind': 'not live' if any(h in errs for h in NOT_LIVE_HINTS) else 'blocked / error',
+            'carried': name in carried_list,
+            'last_error': attempts[u][-1]['error'] if attempts[u] else 'unknown',
+            'attempts': attempts[u],
+        })
+
+    runtime = int(time.time() - start)
+    report = {
+        'generated': now_utc.strftime('%Y-%m-%d %H:%M:%S UTC'),
+        'total_sources': len(lines),
+        'live_fresh': live,
+        'carried': carried,
+        'failed': len(failures),
+        'blocked': sum(1 for f in failures if f['kind'] != 'not live'),
+        'rounds': rounds_run,
+        'live_via': via,
+        'network': net,
+        'proxies_configured': len(PROXIES),
+        'runtime_sec': runtime,
+        'failures': failures,
+    }
+    with open(ERRORS_FILE, 'w', encoding='utf-8') as f:
+        json.dump(report, f, indent=2, ensure_ascii=False)
+
+    top = Counter(re.sub(r'^ERROR: \[[^\]]+\] [^:]+: ', '', f['last_error'])[:70] for f in failures)
+    top_txt = '; '.join(f'{m} (x{n})' for m, n in top.most_common(2)) or '-'
+    ip = net['start'].get('ip') or net['start'].get('error', '?')
+    hist = (f"{now_utc.strftime('%Y-%m-%d %H:%M')} UTC | fresh {live}/{len(lines)}, carried {carried}, "
+            f"failed {len(failures)} ({report['blocked']} blocked) | ip {ip} {net['start'].get('loc', '')} "
+            f"| rounds: {', '.join(rounds_run)} | via {via} | {runtime}s | top error: {top_txt}")
+    old = []
+    if os.path.exists(HISTORY_FILE):
+        with open(HISTORY_FILE, encoding='utf-8') as f:
+            old = [l.rstrip('\n') for l in f if l.strip()]
+    with open(HISTORY_FILE, 'w', encoding='utf-8') as f:
+        f.write('\n'.join((old + [sanitize(hist)])[-HISTORY_KEEP:]) + '\n')
+
+    with open(NAMES_FILE, 'w', encoding='utf-8') as f:
+        json.dump(source_names, f, indent=1, ensure_ascii=False)
+
     try:
         with open('stats.json') as f:
             st = json.load(f)
         st['live_via'] = via
+        st['rounds'] = rounds_run
         with open('stats.json', 'w') as f:
             json.dump(st, f, indent=2)
     except Exception:
         pass
-    print(f"📊 live via: {via}")
     generator.save_cache()
-    print(f"\n{'='*48}")
-    print(f"✅ DONE: {live} fresh / {carried} carried / {offline} offline / {errors} errors / {len(lines)} sources")
-    print(f"{'='*48}")
+
+    print(f"\n{'='*56}")
+    print(f"✅ DONE: {live} fresh / {carried} carried / {offline} offline / {len(failures)} failed / {len(lines)} sources")
+    print(f"📊 live via: {via} | rounds: {', '.join(rounds_run)} | {runtime}s")
+    if failures:
+        print("❌ FAILED CHANNELS:")
+        for f in failures:
+            print(f"   - {f['name']} [{f['kind']}{', carried' if f['carried'] else ''}]: {f['last_error'][:140]}")
+    print(f"{'='*56}")
+
 
 if __name__ == "__main__":
     main()
