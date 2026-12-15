@@ -18,7 +18,7 @@ env:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - name: Checkout repo
@@ -41,33 +41,41 @@ jobs:
 
       - name: Setup Cloudflare WARP
         continue-on-error: true
-        timeout-minutes: 5
+        timeout-minutes: 6
         run: |
           set +e
-          # Every command is hard-capped (TERM, then KILL 10s later) and its output goes to a
-          # file, never the step's log pipe - so a hung root process (which the runner cannot
-          # kill) can never hold this step open. Any failure = skip WARP, use runner IP.
-          sx() { local t=$1; shift; sudo timeout -k 10 "$t" "$@" > /tmp/sx.log 2>&1 < /dev/null; local rc=$?; tail -n 4 /tmp/sx.log; return $rc; }
-          skip() { echo "⚠️ $1 - skipping WARP, continuing on runner IP"; sx 30 wg-quick down /etc/wireguard/wgcf.conf; exit 0; }
-
-          sx 120 apt-get update -qq
-          sx 120 apt-get install -y -qq wireguard-tools iptables || skip "wireguard install failed"
-          curl -fsSL --max-time 30 https://github.com/ViRb3/wgcf/releases/download/v2.2.22/wgcf_2.2.22_linux_amd64 -o wgcf || skip "wgcf download failed"
-          chmod +x wgcf
-          timeout -k 5 45 ./wgcf register --accept-tos > /tmp/wgcf.log 2>&1 < /dev/null || { tail -n 4 /tmp/wgcf.log; skip "wgcf register failed/timed out"; }
-          timeout -k 5 30 ./wgcf generate > /tmp/wgcf.log 2>&1 < /dev/null || { tail -n 4 /tmp/wgcf.log; skip "wgcf generate failed/timed out"; }
-          sudo mkdir -p /etc/wireguard
-          sudo cp wgcf-profile.conf /etc/wireguard/wgcf.conf
-
-          sx 60 wg-quick up /etc/wireguard/wgcf.conf || skip "wg-quick up failed/timed out"
-
-          # VERIFY the tunnel actually passes traffic (a dead tunnel blackholes all network incl. DNS)
-          if curl -s --max-time 10 https://www.cloudflare.com/cdn-cgi/trace | grep -q 'ip='; then
-            echo "✅ WARP verified working"
-            curl -s --max-time 10 https://www.cloudflare.com/cdn-cgi/trace | grep -E 'warp=|ip=' || true
-          else
-            skip "WARP tunnel dead (no traffic)"
+          W="$RUNNER_TEMP/warp"; mkdir -p "$W"
+          # up.sh = (re)create a fresh WARP tunnel -> new exit IP. Used now, and again by
+          # generate.py when many channels look blocked. Every command is hard-capped and its
+          # output goes to a file, so a hung root process can never stall the job.
+          cat > "$W/up.sh" << 'EOF'
+          #!/bin/bash
+          set +e
+          D="$(cd "$(dirname "$0")" && pwd)"; cd "$D"
+          sx() { local t=$1; shift; sudo timeout -k 10 "$t" "$@" > "$D/sx.log" 2>&1 < /dev/null; local rc=$?; tail -n 3 "$D/sx.log"; return $rc; }
+          sx 30 wg-quick down /etc/wireguard/wgcf.conf > /dev/null
+          rm -f wgcf-account.toml wgcf-profile.conf
+          timeout -k 5 45 ./wgcf register --accept-tos > wgcf.log 2>&1 < /dev/null || { tail -n 3 wgcf.log; echo "wgcf register failed/timed out"; exit 1; }
+          timeout -k 5 30 ./wgcf generate > wgcf.log 2>&1 < /dev/null || { tail -n 3 wgcf.log; echo "wgcf generate failed/timed out"; exit 1; }
+          sudo mkdir -p /etc/wireguard && sudo cp wgcf-profile.conf /etc/wireguard/wgcf.conf
+          sx 60 wg-quick up /etc/wireguard/wgcf.conf || { echo "wg-quick up failed/timed out"; sx 30 wg-quick down /etc/wireguard/wgcf.conf > /dev/null; exit 1; }
+          T=$(curl -s --max-time 10 https://www.cloudflare.com/cdn-cgi/trace)
+          if echo "$T" | grep -q '^ip='; then
+            echo "✅ WARP up: $(echo "$T" | grep -E '^(ip|loc|warp)=' | tr '\n' ' ')"
+            exit 0
           fi
+          echo "WARP tunnel dead (no traffic) - removed, using runner IP"
+          sx 30 wg-quick down /etc/wireguard/wgcf.conf > /dev/null
+          exit 1
+          EOF
+          chmod +x "$W/up.sh"
+
+          sx() { local t=$1; shift; sudo timeout -k 10 "$t" "$@" > /tmp/sx.log 2>&1 < /dev/null; local rc=$?; tail -n 4 /tmp/sx.log; return $rc; }
+          sx 120 apt-get update -qq
+          sx 120 apt-get install -y -qq wireguard-tools iptables || { echo "⚠️ wireguard install failed - no WARP, using runner IP"; exit 0; }
+          curl -fsSL --max-time 30 https://github.com/ViRb3/wgcf/releases/download/v2.2.22/wgcf_2.2.22_linux_amd64 -o "$W/wgcf" || { echo "⚠️ wgcf download failed - no WARP, using runner IP"; exit 0; }
+          chmod +x "$W/wgcf"
+          bash "$W/up.sh" || echo "⚠️ WARP not available - continuing on runner IP"
 
       - name: Write cookies
         env:
@@ -86,17 +94,20 @@ jobs:
           touch channels/.gitkeep
 
       - name: Run generator with retry
+        env:
+          WARP_UP: ${{ runner.temp }}/warp/up.sh
+          YT_PROXY: ${{ secrets.YT_PROXY }}     # optional: residential proxies (see generate.py)
         run: |
           set +e
-          WAITS="0 120 300"          # wait (seconds) before attempts 1, 2, 3
-          ATTEMPT=0
           GEN_OK=false
-
-          for W in $WAITS; do
-            ATTEMPT=$((ATTEMPT+1))
-            if [ "$W" -gt 0 ]; then
-              echo "⏳ waiting ${W}s before attempt ${ATTEMPT}..."
-              sleep "$W"
+          # generate.py retries failed channels itself (new WARP IP, then proxy).
+          # This outer loop only re-runs it if it crashed or got 0 channels, and there's time.
+          for ATTEMPT in 1 2; do
+            if [ "$ATTEMPT" -eq 2 ]; then
+              if [ "$SECONDS" -gt 900 ]; then echo "⏱️ no time for a second full attempt"; break; fi
+              echo "⏳ waiting 120s, new WARP IP, then attempt 2..."
+              sleep 120
+              [ -f "$WARP_UP" ] && bash "$WARP_UP"
             fi
 
             # SELF-HEAL: if DNS is dead (WARP blackhole), drop the tunnel so this
@@ -112,9 +123,7 @@ jobs:
 
             LIVE=$(python -c "import json;print(json.load(open('stats.json'))['live'])" 2>/dev/null || echo 0)
             echo "ℹ️ live=${LIVE}"
-
             if [ "${LIVE:-0}" -gt 0 ]; then
-              echo "✅ Got ${LIVE} live stream(s) on attempt ${ATTEMPT}"
               GEN_OK=true
               break
             fi
@@ -122,13 +131,9 @@ jobs:
           done
 
           echo "GEN_OK=${GEN_OK}" >> "$GITHUB_ENV"
-
           if [ "$GEN_OK" != true ]; then
-            # Soft-fail: DON'T fail the job (no red run / no email), just skip the commit
-            # so the last good streams stay in the repo. This run will show green with a warning.
-            echo "::warning::No live streams this run - keeping last good version, skipping commit"
-            # Optional: get a push alert instead of the GitHub email. Uncomment + set your topic:
-            # curl -s -d "yt-tube: no live streams this run" https://ntfy.sh/YOUR_TOPIC || true
+            # Soft-fail: keep the last good streams; only the error log gets committed.
+            echo "::warning::No live streams this run - keeping last good version (error log still committed)"
           fi
 
       - name: Stop WARP before push
@@ -137,16 +142,26 @@ jobs:
         run: sudo timeout -k 5 30 wg-quick down /etc/wireguard/wgcf.conf > /dev/null 2>&1 < /dev/null || true
 
       - name: Commit and push
-        if: env.GEN_OK == 'true'
+        if: ${{ !cancelled() && env.GEN_OK != '' }}
         timeout-minutes: 5
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git remote set-url origin https://x-access-token:${{ secrets.PAT_TOKEN }}@github.com/belandteam-source/yt-tube.git
-          git add streams*.m3u8 stats.json channels/ || true
+          for f in last_errors.json error_history.log source_names.json; do [ -e "$f" ] && git add "$f"; done
+          if [ "$GEN_OK" = "true" ]; then
+            for f in streams*.m3u8 stats.json channels; do [ -e "$f" ] && git add "$f"; done
+            MSG="Update streams $(date -u '+%Y-%m-%d %H:%M UTC')"
+          else
+            MSG="No live streams - error log $(date -u '+%Y-%m-%d %H:%M UTC')"
+          fi
           git diff --staged --quiet && echo "No changes to commit" && exit 0
-          git commit -m "Update streams $(date -u '+%Y-%m-%d %H:%M UTC')"
-          git push origin HEAD:main --force
+          git commit -q -m "$MSG"
+          # Rebase onto anything committed during the run (e.g. your own edits) instead of
+          # force-pushing over it. Generated files keep this run's version.
+          git stash -q -u || true
+          git pull -q --rebase -X theirs origin main || { git rebase --abort; echo "rebase failed - not pushing"; exit 1; }
+          git push origin HEAD:main
 
       - name: Push to solidfunday
         if: env.GEN_OK == 'true'
@@ -165,4 +180,4 @@ jobs:
         if: always()
         run: |
           sudo timeout -k 5 30 wg-quick down /etc/wireguard/wgcf.conf > /dev/null 2>&1 < /dev/null || true
-          rm -f cookies.txt wgcf wgcf-profile.conf wgcf-account.toml 2>/dev/null || true
+          rm -f cookies.txt 2>/dev/null || true
