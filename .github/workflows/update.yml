@@ -41,27 +41,32 @@ jobs:
 
       - name: Setup Cloudflare WARP
         continue-on-error: true
-        timeout-minutes: 4          # whole step can't stall the job
+        timeout-minutes: 5
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq wireguard-tools iptables
-          curl -fsSL https://github.com/ViRb3/wgcf/releases/download/v2.2.22/wgcf_2.2.22_linux_amd64 -o wgcf
+          set +e
+          # Every command is hard-capped (TERM, then KILL 10s later) and its output goes to a
+          # file, never the step's log pipe - so a hung root process (which the runner cannot
+          # kill) can never hold this step open. Any failure = skip WARP, use runner IP.
+          sx() { local t=$1; shift; sudo timeout -k 10 "$t" "$@" > /tmp/sx.log 2>&1 < /dev/null; local rc=$?; tail -n 4 /tmp/sx.log; return $rc; }
+          skip() { echo "⚠️ $1 - skipping WARP, continuing on runner IP"; sx 30 wg-quick down /etc/wireguard/wgcf.conf; exit 0; }
+
+          sx 120 apt-get update -qq
+          sx 120 apt-get install -y -qq wireguard-tools iptables || skip "wireguard install failed"
+          curl -fsSL --max-time 30 https://github.com/ViRb3/wgcf/releases/download/v2.2.22/wgcf_2.2.22_linux_amd64 -o wgcf || skip "wgcf download failed"
           chmod +x wgcf
-          sudo mv wgcf /usr/local/bin/
-          wgcf register --accept-tos
-          wgcf generate
+          timeout -k 5 45 ./wgcf register --accept-tos > /tmp/wgcf.log 2>&1 < /dev/null || { tail -n 4 /tmp/wgcf.log; skip "wgcf register failed/timed out"; }
+          timeout -k 5 30 ./wgcf generate > /tmp/wgcf.log 2>&1 < /dev/null || { tail -n 4 /tmp/wgcf.log; skip "wgcf generate failed/timed out"; }
           sudo mkdir -p /etc/wireguard
           sudo cp wgcf-profile.conf /etc/wireguard/wgcf.conf
-          # Bound the tunnel bring-up: if wg-quick hangs, kill it after 90s and continue
-          sudo timeout 90 wg-quick up /etc/wireguard/wgcf.conf || echo "⚠️ WARP up failed/timed out - continuing on runner IP"
-          # VERIFY the tunnel actually passes traffic. A dead tunnel blackholes ALL
-          # network (including DNS) for the whole job - that's the intermittent failure.
+
+          sx 60 wg-quick up /etc/wireguard/wgcf.conf || skip "wg-quick up failed/timed out"
+
+          # VERIFY the tunnel actually passes traffic (a dead tunnel blackholes all network incl. DNS)
           if curl -s --max-time 10 https://www.cloudflare.com/cdn-cgi/trace | grep -q 'ip='; then
             echo "✅ WARP verified working"
             curl -s --max-time 10 https://www.cloudflare.com/cdn-cgi/trace | grep -E 'warp=|ip=' || true
           else
-            echo "⚠️ WARP tunnel DEAD (no traffic) - tearing down, continuing on runner IP"
-            sudo wg-quick down /etc/wireguard/wgcf.conf 2>/dev/null || true
+            skip "WARP tunnel dead (no traffic)"
           fi
 
       - name: Write cookies
@@ -98,7 +103,7 @@ jobs:
             # attempt runs on the runner IP instead of failing every channel.
             if ! getent hosts www.youtube.com >/dev/null 2>&1; then
               echo "⚠️ DNS dead - dropping WARP tunnel before attempt ${ATTEMPT}"
-              sudo wg-quick down /etc/wireguard/wgcf.conf 2>/dev/null || true
+              sudo timeout -k 5 30 wg-quick down /etc/wireguard/wgcf.conf > /dev/null 2>&1 < /dev/null || true
             fi
 
             echo "🔄 Attempt ${ATTEMPT}..."
@@ -128,7 +133,8 @@ jobs:
 
       - name: Stop WARP before push
         continue-on-error: true
-        run: sudo wg-quick down /etc/wireguard/wgcf.conf || true
+        timeout-minutes: 1
+        run: sudo timeout -k 5 30 wg-quick down /etc/wireguard/wgcf.conf > /dev/null 2>&1 < /dev/null || true
 
       - name: Commit and push
         if: env.GEN_OK == 'true'
@@ -158,5 +164,5 @@ jobs:
       - name: Cleanup
         if: always()
         run: |
-          sudo wg-quick down /etc/wireguard/wgcf.conf 2>/dev/null || true
-          rm -f cookies.txt wgcf-profile.conf wgcf-account.toml 2>/dev/null || true
+          sudo timeout -k 5 30 wg-quick down /etc/wireguard/wgcf.conf > /dev/null 2>&1 < /dev/null || true
+          rm -f cookies.txt wgcf wgcf-profile.conf wgcf-account.toml 2>/dev/null || true
