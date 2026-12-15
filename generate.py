@@ -38,6 +38,10 @@ NAMES_FILE = 'source_names.json'   # source URL -> channel name (kept so failure
 
 PROXIES = []
 
+# Cloudflare WARP runs as a LOCAL HTTP proxy (wireproxy, started by the workflow's up.sh).
+# Only yt-dlp traffic goes through it - the runner's own connection to GitHub is never touched.
+WARP_URL = os.environ.get('WARP_PROXY_URL', 'http://127.0.0.1:40001')
+
 
 def load_proxies():
     """YT_PROXY secret: one or more proxies, separated by newlines/commas.
@@ -354,7 +358,7 @@ class YouTubePlaylistGenerator:
 
 
 def rotate_warp(script):
-    """Get a fresh Cloudflare WARP account/IP using the workflow's up script."""
+    """Restart the local WARP proxy with a fresh account (= new exit IP) via the workflow's up.sh."""
     try:
         r = subprocess.run(['bash', script], capture_output=True, text=True, timeout=240)
         tail = (r.stdout + r.stderr).strip().splitlines()[-4:]
@@ -391,9 +395,27 @@ def main():
     best = {}                          # source url -> best info so far
     attempts = {u: [] for u in lines}  # source url -> every failed try
     via = {}
-    net = {'start': exit_info()}
-    print(f"🌐 Exit IP: {net['start']}")
     rounds_run = ['main']
+    warp_up = os.environ.get('WARP_UP', '')
+    state = {'warp': None}             # WARP proxy URL when it's passing traffic, else None (runner IP)
+
+    def warp_check():
+        info = exit_info(WARP_URL)
+        state['warp'] = WARP_URL if ('error' not in info and info.get('warp') == 'on') else None
+        return info
+
+    net = {}
+    if warp_up and os.path.exists(warp_up):
+        net['start'] = warp_check()
+        if not state['warp']:
+            print(f"⚠️ WARP proxy not answering ({net['start']}) - restarting it once")
+            rotate_warp(warp_up)
+            net['start'] = warp_check()
+    if not state['warp']:
+        net['start'] = exit_info()
+        print("⚠️ WARP unavailable - using the runner's own IP")
+    net['warp'] = bool(state['warp'])
+    print(f"🌐 Exit IP: {net['start']}")
 
     def is_live(info):
         return bool(info) and info.get('status') == 'live'
@@ -407,7 +429,7 @@ def main():
                 time.sleep(random.uniform(4, 8) if rnd == 'main' else random.uniform(2, 4))
             method = label + (f' via {plabel}' if plabel else '')
             print(f"  🔄 [{rnd}] {method}")
-            res = generator.get_stream_info(url, clients, proxy)
+            res = generator.get_stream_info(url, clients, proxy or state['warp'])
             if is_live(res):
                 info = res
                 key = label if rnd == 'main' else f'{label} @ {rnd}'
@@ -444,11 +466,13 @@ def main():
 
     # ---- Round 2: new Cloudflare WARP IP, retry only the blocked ones ----
     retry = retryable()
-    warp_up = os.environ.get('WARP_UP', '')
     if len(retry) >= ROTATE_IF_FAILED_AT_LEAST and warp_up and os.path.exists(warp_up) and time_left():
         print(f"\n♻️ {len(retry)} channel(s) look blocked - getting a new Cloudflare WARP IP and retrying them")
         net['rotated_ok'] = rotate_warp(warp_up)
-        net['after_rotate'] = exit_info()
+        net['after_rotate'] = warp_check()
+        if not state['warp']:
+            net['after_rotate'] = exit_info()
+            print("⚠️ new WARP IP didn't come up - retrying from the runner's own IP")
         print(f"🌐 Exit IP now: {net['after_rotate']}")
         rounds_run.append('new WARP IP')
         for i, url in enumerate(retry, 1):
