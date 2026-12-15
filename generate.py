@@ -9,6 +9,13 @@ from datetime import datetime, timezone
 EXPIRE_RE = re.compile(r'[?&/]expire[=/](\d{10})')
 MIN_CARRY_SECONDS = 1800   # carry a previous URL only if it has >=30 min of life left
 
+# Per channel: try android/ios first (what has worked for months), then let yt-dlp pick its
+# own default clients (web/tv; needs deno + yt-dlp-ejs installed by the workflow).
+CLIENT_CHAIN = [
+    ('android,ios', ['android', 'ios']),
+    ('yt-dlp default', None),
+]
+
 class YouTubePlaylistGenerator:
     def __init__(self, cookies_file='cookies.txt'):
         self.cookies_file = cookies_file
@@ -62,8 +69,8 @@ class YouTubePlaylistGenerator:
                         break
         return entries
 
-    def get_stream_info(self, url):
-        # Use same approach as pk3011 - cookies with android/ios clients
+    def get_stream_info(self, url, clients=None):
+        """clients=None -> yt-dlp's own default client choice (needs deno + yt-dlp-ejs)."""
         ydl_opts = {
             'quiet': False,
             'no_warnings': False,
@@ -73,7 +80,6 @@ class YouTubePlaylistGenerator:
             'retries': 5,
             'extractor_args': {
                 'youtube': {
-                    'player_client': ['android', 'ios'],
                     'live_from_start': True,
                     'skip': ['webpage', 'configs']
                 }
@@ -87,10 +93,11 @@ class YouTubePlaylistGenerator:
             },
         }
 
-        # Pass cookies using 'cookies' key like pk3011
-        if os.path.exists(self.cookies_file):
-            ydl_opts['cookies'] = self.cookies_file
-            print(f"  🍪 Using cookies file")
+        if clients:
+            ydl_opts['extractor_args']['youtube']['player_client'] = clients
+        else:
+            # default clients need the webpage/config fetch - don't skip it
+            ydl_opts['extractor_args']['youtube'].pop('skip', None)
 
         try:
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -120,6 +127,7 @@ class YouTubePlaylistGenerator:
                 video_formats = [
                     f for f in formats
                     if f.get('height') and f.get('url') and f.get('vcodec') != 'none'
+                    and str(f.get('protocol', '')).startswith('m3u8')
                 ]
 
                 if not video_formats:
@@ -278,23 +286,39 @@ def main():
     print(f"📡 Processing {len(lines)} channels...")
     generator = YouTubePlaylistGenerator()
     channels_data = []
+    via = {}
 
     for i, url in enumerate(lines, 1):
         print(f"\n[{i}/{len(lines)}] {url}")
         time.sleep(random.uniform(2, 5))
-        info = generator.get_stream_info(url)
-        if not info:
-            wait = random.uniform(8, 15)
-            print(f"  🔁 Extraction failed - retrying once in {wait:.0f}s...")
-            time.sleep(wait)
-            info = generator.get_stream_info(url)
+        info = None
+        for label, clients in CLIENT_CHAIN:
+            if info is not None and info.get('status') == 'live':
+                break
+            if label != CLIENT_CHAIN[0][0]:
+                time.sleep(random.uniform(4, 8))
+            print(f"  🔄 clients={label}")
+            res = generator.get_stream_info(url, clients)
+            if res is not None and (info is None or res.get('status') == 'live'):
+                info = res
+                if res.get('status') == 'live':
+                    via[label] = via.get(label, 0) + 1
         if info:
             channels_data.append(info)
         else:
-            print("  ❌ Giving up this run - previous URL will be carried if still valid")
+            print("  ❌ All clients failed - previous URL will be carried if still valid")
 
     print("\n🎬 Generating playlists...")
     live, carried, offline, errors = generator.generate_playlists(channels_data, len(lines))
+    try:
+        with open('stats.json') as f:
+            st = json.load(f)
+        st['live_via'] = via
+        with open('stats.json', 'w') as f:
+            json.dump(st, f, indent=2)
+    except Exception:
+        pass
+    print(f"📊 live via: {via}")
     generator.save_cache()
     print(f"\n{'='*48}")
     print(f"✅ DONE: {live} fresh / {carried} carried / {offline} offline / {errors} errors / {len(lines)} sources")
