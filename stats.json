@@ -1,11 +1,17 @@
 {
-  "generated": "2026-12-15 04:28:34 UTC",
+  "generated": "2026-12-15 05:35:18 UTC",
   "total_sources": 30,
-  "live": 26,
-  "carried": 0,
+  "live": 25,
+  "carried": 1,
   "offline": 0,
-  "errors": 4,
+  "errors": 5,
   "live_via": {
-    "android,ios": 26
-  }
+    "android,ios": 11,
+    "yt-dlp default": 8,
+    "android,ios @ new WARP IP": 6
+  },
+  "rounds": [
+    "main",
+    "new WARP IP"
+  ]
 }
