@@ -39,42 +39,49 @@ jobs:
           echo "deno: $(deno --version | head -1)"
           python -c "import yt_dlp_ejs; print('yt-dlp-ejs OK')"
 
-      - name: Setup Cloudflare WARP
+      - name: Setup Cloudflare WARP (local proxy for yt-dlp only)
         continue-on-error: true
-        timeout-minutes: 6
+        timeout-minutes: 3
         run: |
           set +e
+          # WARP runs in userspace as an HTTP proxy on 127.0.0.1:40001 (wireproxy). No sudo, no
+          # system routes: only yt-dlp's traffic uses it, so the runner's own connection to GitHub
+          # is never touched (routing the whole runner through WARP is what froze earlier runs).
           W="$RUNNER_TEMP/warp"; mkdir -p "$W"
-          # up.sh = (re)create a fresh WARP tunnel -> new exit IP. Used now, and again by
-          # generate.py when many channels look blocked. Every command is hard-capped and its
-          # output goes to a file, so a hung root process can never stall the job.
+          curl -fsSL --max-time 30 https://github.com/ViRb3/wgcf/releases/download/v2.2.22/wgcf_2.2.22_linux_amd64 -o "$W/wgcf" \
+            || { echo "⚠️ wgcf download failed - no WARP, using runner IP"; exit 0; }
+          curl -fsSL --max-time 30 https://github.com/whyvl/wireproxy/releases/download/v1.1.3/wireproxy_linux_amd64.tar.gz -o "$W/wp.tgz" \
+            && tar -xzf "$W/wp.tgz" -C "$W" wireproxy \
+            || { echo "⚠️ wireproxy download failed - no WARP, using runner IP"; exit 0; }
+          chmod +x "$W/wgcf" "$W/wireproxy"
+
+          # up.sh = (re)start the proxy with a fresh WARP account -> new exit IP.
+          # Used here, and again by generate.py when many channels look blocked.
           cat > "$W/up.sh" << 'EOF'
           #!/bin/bash
           set +e
           D="$(cd "$(dirname "$0")" && pwd)"; cd "$D"
-          sx() { local t=$1; shift; sudo timeout -k 10 "$t" "$@" > "$D/sx.log" 2>&1 < /dev/null; local rc=$?; tail -n 3 "$D/sx.log"; return $rc; }
-          sx 30 wg-quick down /etc/wireguard/wgcf.conf > /dev/null
-          rm -f wgcf-account.toml wgcf-profile.conf
-          timeout -k 5 45 ./wgcf register --accept-tos > wgcf.log 2>&1 < /dev/null || { tail -n 3 wgcf.log; echo "wgcf register failed/timed out"; exit 1; }
-          timeout -k 5 30 ./wgcf generate > wgcf.log 2>&1 < /dev/null || { tail -n 3 wgcf.log; echo "wgcf generate failed/timed out"; exit 1; }
-          sudo mkdir -p /etc/wireguard && sudo cp wgcf-profile.conf /etc/wireguard/wgcf.conf
-          sx 60 wg-quick up /etc/wireguard/wgcf.conf || { echo "wg-quick up failed/timed out"; sx 30 wg-quick down /etc/wireguard/wgcf.conf > /dev/null; exit 1; }
-          T=$(curl -s --max-time 10 https://www.cloudflare.com/cdn-cgi/trace)
-          if echo "$T" | grep -q '^ip='; then
-            echo "✅ WARP up: $(echo "$T" | grep -E '^(ip|loc|warp)=' | tr '\n' ' ')"
-            exit 0
-          fi
-          echo "WARP tunnel dead (no traffic) - removed, using runner IP"
-          sx 30 wg-quick down /etc/wireguard/wgcf.conf > /dev/null
+          PORT=40001
+          if [ -f wireproxy.pid ]; then kill "$(cat wireproxy.pid)" 2>/dev/null; sleep 1; fi
+          rm -f wgcf-account.toml wgcf-profile.conf wireproxy.pid
+          timeout -k 5 45 "$D/wgcf" register --accept-tos > wgcf.log 2>&1 < /dev/null || { tail -n 3 wgcf.log; echo "wgcf register failed/timed out"; exit 1; }
+          timeout -k 5 30 "$D/wgcf" generate > wgcf.log 2>&1 < /dev/null || { tail -n 3 wgcf.log; echo "wgcf generate failed/timed out"; exit 1; }
+          printf 'WGConfig = %s/wgcf-profile.conf\n\n[http]\nBindAddress = 127.0.0.1:%s\n' "$D" "$PORT" > wp.conf
+          nohup "$D/wireproxy" -c "$D/wp.conf" > wireproxy.log 2>&1 < /dev/null &
+          echo $! > wireproxy.pid
+          for i in $(seq 1 15); do
+            T=$(curl -s --max-time 8 -x "http://127.0.0.1:$PORT" https://www.cloudflare.com/cdn-cgi/trace)
+            if echo "$T" | grep -q '^warp=on'; then
+              echo "✅ WARP proxy up: $(echo "$T" | grep -E '^(ip|loc|warp)=' | tr '\n' ' ')"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "WARP proxy not passing traffic:"; tail -n 3 wireproxy.log
+          kill "$(cat wireproxy.pid)" 2>/dev/null; rm -f wireproxy.pid
           exit 1
           EOF
           chmod +x "$W/up.sh"
-
-          sx() { local t=$1; shift; sudo timeout -k 10 "$t" "$@" > /tmp/sx.log 2>&1 < /dev/null; local rc=$?; tail -n 4 /tmp/sx.log; return $rc; }
-          sx 120 apt-get update -qq
-          sx 120 apt-get install -y -qq wireguard-tools iptables || { echo "⚠️ wireguard install failed - no WARP, using runner IP"; exit 0; }
-          curl -fsSL --max-time 30 https://github.com/ViRb3/wgcf/releases/download/v2.2.22/wgcf_2.2.22_linux_amd64 -o "$W/wgcf" || { echo "⚠️ wgcf download failed - no WARP, using runner IP"; exit 0; }
-          chmod +x "$W/wgcf"
           bash "$W/up.sh" || echo "⚠️ WARP not available - continuing on runner IP"
 
       - name: Write cookies
@@ -110,13 +117,6 @@ jobs:
               [ -f "$WARP_UP" ] && bash "$WARP_UP"
             fi
 
-            # SELF-HEAL: if DNS is dead (WARP blackhole), drop the tunnel so this
-            # attempt runs on the runner IP instead of failing every channel.
-            if ! getent hosts www.youtube.com >/dev/null 2>&1; then
-              echo "⚠️ DNS dead - dropping WARP tunnel before attempt ${ATTEMPT}"
-              sudo timeout -k 5 30 wg-quick down /etc/wireguard/wgcf.conf > /dev/null 2>&1 < /dev/null || true
-            fi
-
             echo "🔄 Attempt ${ATTEMPT}..."
             rm -f stats.json                       # so a crash can't read a stale success
             python generate.py
@@ -135,11 +135,6 @@ jobs:
             # Soft-fail: keep the last good streams; only the error log gets committed.
             echo "::warning::No live streams this run - keeping last good version (error log still committed)"
           fi
-
-      - name: Stop WARP before push
-        continue-on-error: true
-        timeout-minutes: 1
-        run: sudo timeout -k 5 30 wg-quick down /etc/wireguard/wgcf.conf > /dev/null 2>&1 < /dev/null || true
 
       - name: Commit and push
         if: ${{ !cancelled() && env.GEN_OK != '' }}
@@ -179,5 +174,5 @@ jobs:
       - name: Cleanup
         if: always()
         run: |
-          sudo timeout -k 5 30 wg-quick down /etc/wireguard/wgcf.conf > /dev/null 2>&1 < /dev/null || true
+          [ -f "$RUNNER_TEMP/warp/wireproxy.pid" ] && kill "$(cat "$RUNNER_TEMP/warp/wireproxy.pid")" 2>/dev/null
           rm -f cookies.txt 2>/dev/null || true
