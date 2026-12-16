@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-16 04:27:29 UTC",
+  "generated": "2026-12-16 07:03:21 UTC",
   "total_sources": 30,
   "live_fresh": 25,
-  "carried": 1,
+  "carried": 0,
   "failed": 5,
   "blocked": 3,
   "rounds": [
@@ -10,27 +10,25 @@
     "new WARP IP"
   ],
   "live_via": {
-    "yt-dlp default": 5,
-    "android,ios": 16,
-    "yt-dlp default @ new WARP IP": 2,
-    "android,ios @ new WARP IP": 2
+    "yt-dlp default": 8,
+    "android,ios": 17
   },
   "network": {
     "start": {
-      "ip": "104.28.195.105",
+      "ip": "104.28.201.158",
       "loc": "US",
       "warp": "on"
     },
     "warp": true,
-    "rotated_ok": true,
+    "rotated_ok": false,
     "after_rotate": {
-      "ip": "104.28.195.105",
+      "ip": "48.200.106.139",
       "loc": "US",
-      "warp": "on"
+      "warp": "off"
     }
   },
   "proxies_configured": 0,
-  "runtime_sec": 313,
+  "runtime_sec": 428,
   "failures": [
     {
       "source": "https://www.youtube.com/live/5UjaUWbnWZ4",
@@ -94,7 +92,7 @@
       "source": "https://www.youtube.com/@gnnhdofficial/live",
       "name": "GNN",
       "kind": "blocked / error",
-      "carried": true,
+      "carried": false,
       "last_error": "ERROR: [youtube] Pzv58lUgiVo: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git",
       "attempts": [
         {
