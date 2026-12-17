@@ -1,10 +1,10 @@
 {
-  "generated": "2026-12-17 06:28:35 UTC",
+  "generated": "2026-12-17 06:29:04 UTC",
   "total_sources": 30,
-  "live_fresh": 26,
-  "carried": 0,
-  "failed": 4,
-  "blocked": 2,
+  "live_fresh": 25,
+  "carried": 1,
+  "failed": 5,
+  "blocked": 3,
   "rounds": [
     "main",
     "new WARP IP"
@@ -12,24 +12,26 @@
   "live_via": {
     "android,ios": 17,
     "yt-dlp default": 7,
-    "android,ios @ new WARP IP": 2
+    "android,ios": 10,
+    "android,ios @ new WARP IP": 6,
+    "yt-dlp default @ new WARP IP": 2
   },
   "network": {
     "start": {
-      "ip": "104.28.196.77",
+      "ip": "104.28.242.135",
       "loc": "US",
       "warp": "on"
     },
     "warp": true,
     "rotated_ok": true,
     "after_rotate": {
-      "ip": "104.28.196.77",
+      "ip": "104.28.242.135",
       "loc": "US",
       "warp": "on"
     }
   },
   "proxies_configured": 0,
-  "runtime_sec": 256,
+  "runtime_sec": 363,
   "failures": [
     {
       "source": "https://www.youtube.com/live/5UjaUWbnWZ4",
@@ -65,7 +67,7 @@
       "name": "cleNtpjod6Q",
       "kind": "blocked / error",
       "carried": false,
-      "last_error": "ERROR: [youtube] cleNtpjod6Q: Private video. If the owner of this video has granted you access, please sign in. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  ",
+      "last_error": "ERROR: [youtube] cleNtpjod6Q: Please sign in. If the owner of this video has granted you access, please sign in. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see ",
       "attempts": [
         {
           "round": "main",
@@ -80,12 +82,41 @@
         {
           "round": "new WARP IP",
           "method": "android,ios",
-          "error": "ERROR: [youtube] cleNtpjod6Q: Private video. If the owner of this video has granted you access, please sign in. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  "
+          "error": "ERROR: [youtube] cleNtpjod6Q: This video is private. If the owner of this video has granted you access, please sign in. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Al"
         },
         {
           "round": "new WARP IP",
           "method": "yt-dlp default",
-          "error": "ERROR: [youtube] cleNtpjod6Q: Private video. If the owner of this video has granted you access, please sign in. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  "
+          "error": "ERROR: [youtube] cleNtpjod6Q: Please sign in. If the owner of this video has granted you access, please sign in. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see "
+        }
+      ]
+    },
+    {
+      "source": "https://www.youtube.com/@dawnnewspakistan/live",
+      "name": "DawnNews",
+      "kind": "blocked / error",
+      "carried": true,
+      "last_error": "ERROR: [youtube] XSRt5WBHrVY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git",
+      "attempts": [
+        {
+          "round": "main",
+          "method": "android,ios",
+          "error": "ERROR: [youtube] XSRt5WBHrVY: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
+        },
+        {
+          "round": "main",
+          "method": "yt-dlp default",
+          "error": "ERROR: [youtube] XSRt5WBHrVY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+        },
+        {
+          "round": "new WARP IP",
+          "method": "android,ios",
+          "error": "ERROR: [youtube] XSRt5WBHrVY: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
+        },
+        {
+          "round": "new WARP IP",
+          "method": "yt-dlp default",
+          "error": "ERROR: [youtube] XSRt5WBHrVY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
         }
       ]
     },
