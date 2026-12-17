@@ -134,7 +134,8 @@ class YouTubePlaylistGenerator:
                 for j in range(i + 1, min(i + 3, len(lines))):
                     u = lines[j].strip()
                     if u.startswith('http'):
-                        if 'manifest.googlevideo.com' in u:
+                        # skip video-only links (no audio) - never carry a silent stream forward
+                        if 'manifest.googlevideo.com' in u and not ('/hls_playlist/' in u and 'sgoap' not in u):
                             em = EXPIRE_RE.search(u)
                             entries[m.group(1)] = {
                                 'extinf': line,
@@ -203,15 +204,41 @@ class YouTubePlaylistGenerator:
                     is_live = True
                     print(f"  ⚠️ Has formats, treating as live")
 
-                video_formats = [
+                hls = [
                     f for f in formats
                     if f.get('height') and f.get('url') and f.get('vcodec') != 'none'
                     and str(f.get('protocol', '')).startswith('m3u8')
                 ]
+                # Muxed = video WITH audio (android/ios itags 91-96/300/301 carry 'sgoap' = the audio part).
+                # Web/tv clients often return video-only HLS (itags 229-232/269-270/311-312) - no sound.
+                muxed = [f for f in hls if f.get('acodec') not in (None, 'none') or 'sgoap' in f['url']]
+                hls.sort(key=lambda f: (f.get('height', 0), f.get('fps', 0)), reverse=True)
+                muxed.sort(key=lambda f: (f.get('height', 0), f.get('fps', 0)), reverse=True)
 
-                if not video_formats:
-                    print(f"  ⚫ No video formats found")
-                    self.last_error = f'no HLS formats returned (live_status={live_status or "?"}, formats={len(formats)})'
+                streams = {}
+                if muxed:
+                    print(f"  ✅ Found {len(muxed)} formats with audio, best: {muxed[0].get('height',0)}p")
+                    hd = [f for f in muxed if f.get('height', 0) >= 720]
+                    if hd:
+                        streams['hd'] = {'url': hd[0]['url'], 'height': hd[0].get('height', 0), 'quality_tag': f"{hd[0].get('height',0)}p"}
+                    mobile = [f for f in muxed if 0 < f.get('height', 0) <= 480]
+                    if mobile:
+                        streams['mobile'] = {'url': mobile[0]['url'], 'height': mobile[0].get('height', 0), 'quality_tag': f"{mobile[0].get('height',0)}p"}
+                    if not streams:
+                        streams['main'] = {'url': muxed[0]['url'], 'height': muxed[0].get('height', 0), 'quality_tag': f"{muxed[0].get('height',0)}p"}
+                else:
+                    # No muxed stream: use the MASTER playlist - it lists the video variants plus the
+                    # separate audio track, and the player joins them (so there IS sound).
+                    master = next((f.get('manifest_url') for f in hls if f.get('manifest_url')), None) or info.get('manifest_url')
+                    if hls and master and 'manifest.googlevideo.com' in master:
+                        h = hls[0].get('height', 0)
+                        print(f"  ✅ No muxed stream - using master playlist (video + separate audio), best: {h}p")
+                        streams['main'] = {'url': master, 'height': h, 'quality_tag': f"{h}p"}
+
+                if not streams:
+                    print(f"  ⚫ No playable formats with audio")
+                    self.last_error = (f'only video-only HLS formats, no audio (live_status={live_status or "?"}, formats={len(formats)})'
+                                       if hls else f'no HLS formats returned (live_status={live_status or "?"}, formats={len(formats)})')
                     return {
                         'status': 'offline',
                         'video_id': video_id,
@@ -221,21 +248,6 @@ class YouTubePlaylistGenerator:
                         'channel_url': channel_url,
                         'is_live': False,
                     }
-
-                video_formats.sort(key=lambda f: (f.get('height', 0), f.get('fps', 0)), reverse=True)
-                print(f"  ✅ Found {len(video_formats)} formats, best: {video_formats[0].get('height',0)}p")
-
-                streams = {}
-                hd = [f for f in video_formats if f.get('height', 0) >= 720]
-                if hd:
-                    streams['hd'] = {'url': hd[0]['url'], 'height': hd[0].get('height', 0), 'quality_tag': f"{hd[0].get('height',0)}p"}
-
-                mobile = [f for f in video_formats if 0 < f.get('height', 0) <= 480]
-                if mobile:
-                    streams['mobile'] = {'url': mobile[0]['url'], 'height': mobile[0].get('height', 0), 'quality_tag': f"{mobile[0].get('height',0)}p"}
-
-                if not streams:
-                    streams['main'] = {'url': video_formats[0]['url'], 'height': video_formats[0].get('height', 0), 'quality_tag': f"{video_formats[0].get('height',0)}p"}
 
                 self.cache['channels'][channel_id] = {
                     'name': channel_name,
