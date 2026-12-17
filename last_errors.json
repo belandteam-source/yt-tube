@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-17 06:09:31 UTC",
+  "generated": "2026-12-17 06:28:35 UTC",
   "total_sources": 30,
   "live_fresh": 26,
   "carried": 0,
@@ -10,27 +10,26 @@
     "new WARP IP"
   ],
   "live_via": {
+    "android,ios": 17,
     "yt-dlp default": 7,
-    "android,ios": 16,
-    "android,ios @ new WARP IP": 2,
-    "yt-dlp default @ new WARP IP": 1
+    "android,ios @ new WARP IP": 2
   },
   "network": {
     "start": {
-      "ip": "104.28.195.105",
+      "ip": "104.28.196.77",
       "loc": "US",
       "warp": "on"
     },
     "warp": true,
     "rotated_ok": true,
     "after_rotate": {
-      "ip": "104.28.195.106",
+      "ip": "104.28.196.77",
       "loc": "US",
       "warp": "on"
     }
   },
   "proxies_configured": 0,
-  "runtime_sec": 290,
+  "runtime_sec": 256,
   "failures": [
     {
       "source": "https://www.youtube.com/live/5UjaUWbnWZ4",
