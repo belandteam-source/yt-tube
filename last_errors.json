@@ -1,16 +1,15 @@
 {
-  "generated": "2026-12-18 21:32:24 UTC",
+  "generated": "2026-12-18 22:13:39 UTC",
   "total_sources": 30,
   "live_fresh": 24,
-  "carried": 2,
+  "carried": 0,
   "failed": 6,
   "blocked": 2,
   "rounds": [
     "main"
   ],
   "live_via": {
-    "android,ios": 22,
-    "yt-dlp default": 2
+    "android,ios": 24
   },
   "network": {
     "start": {
@@ -21,13 +20,13 @@
     "warp": true
   },
   "proxies_configured": 0,
-  "runtime_sec": 213,
+  "runtime_sec": 196,
   "failures": [
     {
       "source": "https://www.youtube.com/@ptcnews/live",
       "name": "PTC NEWS",
       "kind": "not live",
-      "carried": true,
+      "carried": false,
       "last_error": "ERROR: [youtube:tab] @ptcnews: The channel is not currently live",
       "attempts": [
         {
@@ -84,7 +83,7 @@
       "source": "https://www.youtube.com/@24NewsHD/live",
       "name": "24 News HD",
       "kind": "not live",
-      "carried": true,
+      "carried": false,
       "last_error": "ERROR: [youtube:tab] @24NewsHD: The channel is not currently live",
       "attempts": [
         {
