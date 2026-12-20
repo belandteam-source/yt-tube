@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-20 05:12:11 UTC",
+  "generated": "2026-12-20 05:22:52 UTC",
   "total_sources": 30,
   "live_fresh": 26,
   "carried": 0,
@@ -9,18 +9,19 @@
     "main"
   ],
   "live_via": {
-    "android,ios": 26
+    "android,ios": 25,
+    "yt-dlp default": 1
   },
   "network": {
     "start": {
-      "ip": "104.28.244.176",
-      "loc": "CA",
+      "ip": "104.28.248.161",
+      "loc": "US",
       "warp": "on"
     },
     "warp": true
   },
   "proxies_configured": 0,
-  "runtime_sec": 185,
+  "runtime_sec": 239,
   "failures": [
     {
       "source": "https://www.youtube.com/live/5UjaUWbnWZ4",
