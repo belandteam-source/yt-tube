@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-20 15:57:51 UTC",
+  "generated": "2026-12-20 16:24:08 UTC",
   "total_sources": 30,
   "live_fresh": 0,
   "carried": 0,
@@ -12,20 +12,20 @@
   "live_via": {},
   "network": {
     "start": {
-      "ip": "104.28.227.105",
+      "ip": "104.28.221.77",
       "loc": "US",
       "warp": "on"
     },
     "warp": true,
     "rotated_ok": true,
     "after_rotate": {
-      "ip": "104.28.227.106",
+      "ip": "104.28.221.79",
       "loc": "US",
       "warp": "on"
     }
   },
   "proxies_configured": 0,
-  "runtime_sec": 639,
+  "runtime_sec": 640,
   "failures": [
     {
       "source": "https://www.youtube.com/@92newshdTv/live",
