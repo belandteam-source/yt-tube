@@ -31,6 +31,13 @@ PROXY_TRIES_PER_CHANNEL = 2    # different proxies tried per channel in round 3
 NOT_LIVE_HINTS = ('not currently live', 'will begin', 'premieres in', 'does not exist',
                   'http error 404', 'has ended', 'is offline')
 
+# Country-locked streams: YouTube locks some channels' links (gcr=XX) to the country it thinks
+# the fetching IP is in. Only accept links your viewers can play. Override with GCR_OK env (e.g. "us,ca").
+GCR_OK = {c.strip().lower() for c in os.environ.get('GCR_OK', 'us').split(',') if c.strip()}
+GCR_RE = re.compile(r'[/&?]gcr[=/]([a-zA-Z]{2})')
+GEO_ERR = 'locked to country'
+MAX_ROTATIONS = 3              # new WARP IPs to try while channels stay locked to the wrong country
+
 ERRORS_FILE = 'last_errors.json'
 HISTORY_FILE = 'error_history.log'
 HISTORY_KEEP = 300
@@ -85,6 +92,11 @@ def exit_info(proxy=None):
         return {'error': sanitize(e)[:150]}
 
 
+def gcr_of(url):
+    m = GCR_RE.search(url or '')
+    return m.group(1).lower() if m else None
+
+
 def handle_of(url):
     m = re.search(r'@([^/]+)', url) or re.search(r'/live/([^/?]+)', url)
     return m.group(1) if m else url
@@ -135,7 +147,9 @@ class YouTubePlaylistGenerator:
                     u = lines[j].strip()
                     if u.startswith('http'):
                         # skip video-only links (no audio) - never carry a silent stream forward
-                        if 'manifest.googlevideo.com' in u and not ('/hls_playlist/' in u and 'sgoap' not in u):
+                        cc = gcr_of(u)
+                        if ('manifest.googlevideo.com' in u and not ('/hls_playlist/' in u and 'sgoap' not in u)
+                                and not (cc and cc not in GCR_OK)):
                             em = EXPIRE_RE.search(u)
                             entries[m.group(1)] = {
                                 'extinf': line,
@@ -234,6 +248,22 @@ class YouTubePlaylistGenerator:
                         h = hls[0].get('height', 0)
                         print(f"  ✅ No muxed stream - using master playlist (video + separate audio), best: {h}p")
                         streams['main'] = {'url': master, 'height': h, 'quality_tag': f"{h}p"}
+
+                bad_cc = {gcr_of(st['url']) for st in streams.values()} - {None} - GCR_OK
+                if bad_cc:
+                    cc = '/'.join(sorted(bad_cc)).upper()
+                    ok = '/'.join(sorted(GCR_OK)).upper()
+                    print(f"  🌍 Link {GEO_ERR} {cc} (YouTube places this IP in {cc}) - not playable for {ok} viewers")
+                    self.last_error = f'stream {GEO_ERR} {cc} - YouTube placed this IP in {cc}; viewers need {ok}'
+                    return {
+                        'status': 'offline',
+                        'video_id': video_id,
+                        'channel_id': channel_id,
+                        'name': clean_name,
+                        'title': title,
+                        'channel_url': channel_url,
+                        'is_live': False,
+                    }
 
                 if not streams:
                     print(f"  ⚫ No playable formats with audio")
@@ -452,6 +482,8 @@ def main():
                                       'error': generator.last_error or 'unknown error'})
                 if res is not None and info is None:
                     info = res
+                if GEO_ERR in (generator.last_error or ''):
+                    break
         if info is not None:
             best[url] = info
         return info
@@ -476,24 +508,35 @@ def main():
         time.sleep(random.uniform(2, 5))
         try_channel(url, 'main')
 
-    # ---- Round 2: new Cloudflare WARP IP, retry only the blocked ones ----
-    retry = retryable()
-    if len(retry) >= ROTATE_IF_FAILED_AT_LEAST and warp_up and os.path.exists(warp_up) and time_left():
-        print(f"\n♻️ {len(retry)} channel(s) look blocked - getting a new Cloudflare WARP IP and retrying them")
+    # ---- Round 2: new Cloudflare WARP IP(s), retry only the blocked ones ----
+    # Extra rotations happen only for channels whose link came back locked to the wrong country.
+    def geo_locked(u):
+        return not is_live(best.get(u)) and any(GEO_ERR in a['error'] for a in attempts[u])
+
+    for rot in range(1, MAX_ROTATIONS + 1):
+        retry = retryable()
+        todo = retry if rot == 1 else [u for u in retry if geo_locked(u)]
+        need = len(retry) >= ROTATE_IF_FAILED_AT_LEAST if rot == 1 else bool(todo)
+        if not (need and warp_up and os.path.exists(warp_up) and time_left()):
+            break
+        label = 'new WARP IP' if rot == 1 else f'new WARP IP {rot}'
+        why = 'look blocked' if rot == 1 else 'are still locked to the wrong country'
+        print(f"\n♻️ {len(todo)} channel(s) {why} - getting a new Cloudflare WARP IP ({rot}/{MAX_ROTATIONS}) and retrying them")
         net['rotated_ok'] = rotate_warp(warp_up)
         net['after_rotate'] = warp_check()
         if not state['warp']:
             net['after_rotate'] = exit_info()
             print("⚠️ new WARP IP didn't come up - retrying from the runner's own IP")
+        net['rotations'] = rot
         print(f"🌐 Exit IP now: {net['after_rotate']}")
-        rounds_run.append('new WARP IP')
-        for i, url in enumerate(retry, 1):
+        rounds_run.append(label)
+        for i, url in enumerate(todo, 1):
             if not time_left():
-                print("⏱️ time budget reached - stopping round 2")
+                print(f"⏱️ time budget reached - stopping {label}")
                 break
-            print(f"\n[new IP {i}/{len(retry)}] {url}")
+            print(f"\n[{label} {i}/{len(todo)}] {url}")
             time.sleep(random.uniform(1, 3))
-            try_channel(url, 'new WARP IP')
+            try_channel(url, label)
 
     # ---- Round 3: residential proxy, retry only the still-blocked ones ----
     retry = retryable()
@@ -527,7 +570,9 @@ def main():
         failures.append({
             'source': u,
             'name': name,
-            'kind': 'not live' if any(h in errs for h in NOT_LIVE_HINTS) else 'blocked / error',
+            'kind': ('not live' if any(h in errs for h in NOT_LIVE_HINTS)
+                     else 'wrong country' if GEO_ERR in (attempts[u][-1]['error'] if attempts[u] else '')
+                     else 'blocked / error'),
             'carried': name in carried_list,
             'last_error': attempts[u][-1]['error'] if attempts[u] else 'unknown',
             'attempts': attempts[u],
