@@ -12,6 +12,13 @@ on:
 permissions:
   contents: write
 
+# Only one run at a time. A run started while another is going (cron, manual,
+# push, or ytlive.php self-heal) waits in line instead of running alongside it,
+# so two runs can't overwrite each other's playlist or error log.
+concurrency:
+  group: yt-update
+  cancel-in-progress: false
+
 env:
   PYTHONUNBUFFERED: "1"
 
