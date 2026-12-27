@@ -1,16 +1,15 @@
 {
-  "generated": "2026-12-27 02:33:46 UTC",
-  "total_sources": 30,
-  "live": 24,
+  "generated": "2026-12-27 02:43:18 UTC",
+  "total_sources": 28,
+  "live": 25,
   "carried": 0,
   "offline": 0,
-  "errors": 6,
+  "errors": 3,
   "live_via": {
-    "yt-dlp default": 1,
-    "android,ios": 23
+    "android,ios": 24,
+    "yt-dlp default": 1
   },
   "rounds": [
-    "main",
-    "proxy"
+    "main"
   ]
 }
