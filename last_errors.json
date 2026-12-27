@@ -1,47 +1,47 @@
 {
-  "generated": "2026-12-27 02:40:11 UTC",
+  "generated": "2026-12-27 07:13:50 UTC",
   "total_sources": 28,
-  "live_fresh": 25,
+  "live_fresh": 26,
   "carried": 0,
-  "failed": 3,
+  "failed": 2,
   "blocked": 0,
   "rounds": [
-    "main"
+    "main",
+    "new WARP IP",
+    "new WARP IP 2",
+    "new WARP IP 3",
+    "proxy"
   ],
   "live_via": {
-    "android,ios": 24,
-    "yt-dlp default": 1
+    "android,ios": 5,
+    "yt-dlp default": 3,
+    "android,ios @ new WARP IP": 3,
+    "yt-dlp default @ new WARP IP": 3,
+    "android,ios @ proxy": 12
   },
   "network": {
     "start": {
-      "ip": "104.28.216.161",
+      "ip": "104.28.228.78",
       "loc": "US",
       "warp": "on"
     },
-    "warp": true
+    "warp": true,
+    "rotated_ok": true,
+    "after_rotate": {
+      "ip": "104.28.228.77",
+      "loc": "US",
+      "warp": "on"
+    },
+    "rotations": 3,
+    "proxy_exit": {
+      "ip": "82.26.212.216",
+      "loc": "US",
+      "warp": "off"
+    }
   },
   "proxies_configured": 1,
-  "runtime_sec": 186,
+  "runtime_sec": 524,
   "failures": [
-    {
-      "source": "https://www.youtube.com/@24NewsHD/live",
-      "name": "24 News HD",
-      "kind": "not live",
-      "carried": false,
-      "last_error": "ERROR: [youtube:tab] @24NewsHD: The channel is not currently live",
-      "attempts": [
-        {
-          "round": "main",
-          "method": "android,ios",
-          "error": "ERROR: [youtube:tab] @24NewsHD: The channel is not currently live"
-        },
-        {
-          "round": "main",
-          "method": "yt-dlp default",
-          "error": "ERROR: [youtube:tab] @24NewsHD: The channel is not currently live"
-        }
-      ]
-    },
     {
       "source": "https://www.youtube.com/@PuthiyaThalaimuraiTV/live",
       "name": "PuthiyaThalaimuraiTV",
