@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-29 09:49:19 UTC",
+  "generated": "2026-12-29 12:52:07 UTC",
   "total_sources": 28,
   "live_fresh": 26,
   "carried": 0,
@@ -8,31 +8,25 @@
   "rounds": [
     "main",
     "new WARP IP",
-    "new WARP IP 2",
-    "new WARP IP 3",
     "proxy"
   ],
   "live_via": {
-    "yt-dlp default": 4,
-    "android,ios": 3,
-    "android,ios @ new WARP IP": 4,
-    "yt-dlp default @ new WARP IP": 2,
-    "android,ios @ proxy": 13
+    "android,ios @ proxy": 26
   },
   "network": {
     "start": {
-      "ip": "104.28.228.77",
+      "ip": "104.28.210.135",
       "loc": "US",
       "warp": "on"
     },
     "warp": true,
-    "rotated_ok": false,
+    "rotated_ok": true,
     "after_rotate": {
-      "ip": "57.154.235.241",
+      "ip": "104.28.242.135",
       "loc": "US",
-      "warp": "off"
+      "warp": "on"
     },
-    "rotations": 3,
+    "rotations": 1,
     "proxy_exit": {
       "ip": "82.26.212.216",
       "loc": "US",
@@ -40,7 +34,7 @@
     }
   },
   "proxies_configured": 1,
-  "runtime_sec": 721,
+  "runtime_sec": 648,
   "failures": [
     {
       "source": "https://www.youtube.com/@PuthiyaThalaimuraiTV/live",
