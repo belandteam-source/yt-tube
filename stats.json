@@ -1,12 +1,13 @@
 {
-  "generated": "2026-12-29 13:02:55 UTC",
+  "generated": "2026-12-29 18:38:24 UTC",
   "total_sources": 28,
-  "live": 26,
+  "live": 2,
   "carried": 0,
   "offline": 0,
-  "errors": 2,
+  "errors": 26,
   "live_via": {
-    "android,ios @ proxy": 26
+    "yt-dlp default": 1,
+    "android,ios": 1
   },
   "rounds": [
     "main",
