@@ -1,13 +1,12 @@
 {
-  "generated": "2026-12-30 03:03:39 UTC",
+  "generated": "2026-12-30 09:53:32 UTC",
   "total_sources": 28,
   "live": 26,
   "carried": 0,
   "offline": 0,
   "errors": 2,
   "live_via": {
-    "android,ios": 1,
-    "android,ios @ proxy": 25
+    "android,ios @ proxy": 26
   },
   "rounds": [
     "main",
