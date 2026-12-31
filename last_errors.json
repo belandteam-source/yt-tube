@@ -1,41 +1,26 @@
 {
-  "generated": "2026-12-31 23:01:22 UTC",
+  "generated": "2026-12-31 23:45:56 UTC",
   "total_sources": 28,
   "live_fresh": 25,
   "carried": 0,
   "failed": 3,
   "blocked": 0,
   "rounds": [
-    "main",
-    "new WARP IP",
-    "proxy"
+    "main"
   ],
   "live_via": {
-    "yt-dlp default": 1,
-    "android,ios @ proxy": 24
+    "android,ios": 25
   },
   "network": {
     "start": {
-      "ip": "104.28.210.136",
+      "ip": "104.28.216.161",
       "loc": "US",
       "warp": "on"
     },
-    "warp": true,
-    "rotated_ok": false,
-    "after_rotate": {
-      "ip": "172.177.73.50",
-      "loc": "US",
-      "warp": "off"
-    },
-    "rotations": 1,
-    "proxy_exit": {
-      "ip": "82.26.212.216",
-      "loc": "US",
-      "warp": "off"
-    }
+    "warp": true
   },
   "proxies_configured": 1,
-  "runtime_sec": 724,
+  "runtime_sec": 175,
   "failures": [
     {
       "source": "https://www.youtube.com/@24NewsHD/live",
