@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-31 06:53:02 UTC",
+  "generated": "2026-12-31 09:54:50 UTC",
   "total_sources": 28,
   "live_fresh": 26,
   "carried": 0,
@@ -15,16 +15,16 @@
   },
   "network": {
     "start": {
-      "ip": "172.200.175.226",
-      "loc": "US",
-      "warp": "off"
-    },
-    "warp": false,
-    "rotated_ok": true,
-    "after_rotate": {
-      "ip": "104.28.210.135",
+      "ip": "104.28.242.135",
       "loc": "US",
       "warp": "on"
+    },
+    "warp": true,
+    "rotated_ok": false,
+    "after_rotate": {
+      "ip": "68.220.157.194",
+      "loc": "US",
+      "warp": "off"
     },
     "rotations": 1,
     "proxy_exit": {
@@ -34,7 +34,7 @@
     }
   },
   "proxies_configured": 1,
-  "runtime_sec": 786,
+  "runtime_sec": 746,
   "failures": [
     {
       "source": "https://www.youtube.com/@PuthiyaThalaimuraiTV/live",
