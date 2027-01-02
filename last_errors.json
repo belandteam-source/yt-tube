@@ -1,10 +1,10 @@
 {
-  "generated": "2027-01-01 23:22:52 UTC",
+  "generated": "2027-01-02 00:01:30 UTC",
   "total_sources": 28,
-  "live_fresh": 9,
+  "live_fresh": 14,
   "carried": 0,
-  "failed": 19,
-  "blocked": 15,
+  "failed": 14,
+  "blocked": 10,
   "rounds": [
     "main",
     "new WARP IP",
@@ -13,21 +13,23 @@
     "proxy"
   ],
   "live_via": {
-    "android,ios": 6,
-    "yt-dlp default": 3
+    "android,ios": 8,
+    "yt-dlp default": 3,
+    "android,ios @ new WARP IP": 2,
+    "yt-dlp default @ new WARP IP": 1
   },
   "network": {
     "start": {
-      "ip": "104.28.196.77",
+      "ip": "104.28.196.78",
       "loc": "US",
       "warp": "on"
     },
     "warp": true,
-    "rotated_ok": false,
+    "rotated_ok": true,
     "after_rotate": {
-      "ip": "172.208.94.128",
+      "ip": "104.28.228.78",
       "loc": "US",
-      "warp": "off"
+      "warp": "on"
     },
     "rotations": 3,
     "proxy_exit": {
@@ -35,64 +37,44 @@
     }
   },
   "proxies_configured": 1,
-  "runtime_sec": 2294,
+  "runtime_sec": 2384,
   "failures": [
     {
       "source": "https://www.youtube.com/@92newshdTv/live",
       "name": "92 News HD",
       "kind": "blocked / error",
       "carried": false,
-      "last_error": "ERROR: [youtube:tab] @92newshdTv/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7f842659e210>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to connect to",
+      "last_error": "ERROR: [youtube:tab] @92newshdTv/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7fda4d4020d0>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to connect to",
       "attempts": [
         {
           "round": "main",
           "method": "android,ios",
-          "error": "ERROR: [youtube] A6ZQOpoh5mc: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "main",
-          "method": "yt-dlp default",
           "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         },
         {
           "round": "new WARP IP",
           "method": "android,ios",
-          "error": "ERROR: [youtube] A6ZQOpoh5mc: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "new WARP IP",
-          "method": "yt-dlp default",
-          "error": "ERROR: [youtube] A6ZQOpoh5mc: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+          "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         },
         {
           "round": "new WARP IP 2",
           "method": "android,ios",
-          "error": "ERROR: [youtube] A6ZQOpoh5mc: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "new WARP IP 2",
-          "method": "yt-dlp default",
-          "error": "ERROR: [youtube] A6ZQOpoh5mc: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+          "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         },
         {
           "round": "new WARP IP 3",
           "method": "android,ios",
-          "error": "ERROR: [youtube] A6ZQOpoh5mc: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "new WARP IP 3",
-          "method": "yt-dlp default",
-          "error": "ERROR: [youtube] A6ZQOpoh5mc: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+          "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         },
         {
           "round": "proxy",
           "method": "android,ios via proxy#1",
-          "error": "ERROR: [youtube:tab] @92newshdTv/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7f842659cf50>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to connect to"
+          "error": "ERROR: [youtube:tab] @92newshdTv/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7fda4d400e10>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to connect to"
         },
         {
           "round": "proxy",
           "method": "yt-dlp default via proxy#1",
-          "error": "ERROR: [youtube:tab] @92newshdTv/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7f842659e210>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to connect to"
+          "error": "ERROR: [youtube:tab] @92newshdTv/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7fda4d4020d0>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to connect to"
         }
       ]
     },
@@ -120,7 +102,7 @@
       "name": "Geo News",
       "kind": "blocked / error",
       "carried": false,
-      "last_error": "ERROR: [youtube:tab] @geonews/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7f842659d310>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to connect to pr",
+      "last_error": "ERROR: [youtube:tab] @geonews/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7fda4d400a50>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to connect to pr",
       "attempts": [
         {
           "round": "main",
@@ -130,42 +112,32 @@
         {
           "round": "new WARP IP",
           "method": "android,ios",
-          "error": "ERROR: [youtube] t3fvgmDDmdc: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "new WARP IP",
-          "method": "yt-dlp default",
-          "error": "ERROR: [youtube] t3fvgmDDmdc: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
-        },
-        {
-          "round": "new WARP IP 2",
-          "method": "android,ios",
-          "error": "ERROR: [youtube] t3fvgmDDmdc: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "new WARP IP 2",
-          "method": "yt-dlp default",
           "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         },
         {
-          "round": "new WARP IP 3",
+          "round": "new WARP IP 2",
           "method": "android,ios",
           "error": "ERROR: [youtube] t3fvgmDDmdc: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
         },
         {
-          "round": "new WARP IP 3",
+          "round": "new WARP IP 2",
           "method": "yt-dlp default",
           "error": "ERROR: [youtube] t3fvgmDDmdc: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+        },
+        {
+          "round": "new WARP IP 3",
+          "method": "android,ios",
+          "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         },
         {
           "round": "proxy",
           "method": "android,ios via proxy#1",
-          "error": "ERROR: [youtube:tab] @geonews/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7f842659c910>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to connect to pr"
+          "error": "ERROR: [youtube:tab] @geonews/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7fda4d401a90>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to connect to pr"
         },
         {
           "round": "proxy",
           "method": "yt-dlp default via proxy#1",
-          "error": "ERROR: [youtube:tab] @geonews/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7f842659d310>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to connect to pr"
+          "error": "ERROR: [youtube:tab] @geonews/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7fda4d400a50>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to connect to pr"
         }
       ]
     },
@@ -174,16 +146,11 @@
       "name": "Express News",
       "kind": "blocked / error",
       "carried": false,
-      "last_error": "ERROR: [youtube:tab] @ExpressNewspkofficial/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7f842659f4d0>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to",
+      "last_error": "ERROR: [youtube:tab] @ExpressNewspkofficial/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7fda4cf9d1d0>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to",
       "attempts": [
         {
           "round": "main",
           "method": "android,ios",
-          "error": "ERROR: [youtube] KNvaWHgOBMw: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "main",
-          "method": "yt-dlp default",
           "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         },
         {
@@ -219,12 +186,12 @@
         {
           "round": "proxy",
           "method": "android,ios via proxy#1",
-          "error": "ERROR: [youtube:tab] @ExpressNewspkofficial/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7f842659efd0>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to"
+          "error": "ERROR: [youtube:tab] @ExpressNewspkofficial/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7fda4d402fd0>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to"
         },
         {
           "round": "proxy",
           "method": "yt-dlp default via proxy#1",
-          "error": "ERROR: [youtube:tab] @ExpressNewspkofficial/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7f842659f4d0>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to"
+          "error": "ERROR: [youtube:tab] @ExpressNewspkofficial/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7fda4cf9d1d0>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to"
         }
       ]
     },
@@ -233,7 +200,7 @@
       "name": "Lahore News HD",
       "kind": "blocked / error",
       "carried": false,
-      "last_error": "ERROR: [youtube] Gg1btOFUCq8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git",
+      "last_error": "ERROR: [youtube:tab] @LahoreNewsOfficial/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7fda4cec1f90>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to co",
       "attempts": [
         {
           "round": "main",
@@ -243,16 +210,16 @@
         {
           "round": "new WARP IP",
           "method": "android,ios",
-          "error": "ERROR: [youtube] Gg1btOFUCq8: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "new WARP IP",
-          "method": "yt-dlp default",
-          "error": "ERROR: [youtube] Gg1btOFUCq8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+          "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         },
         {
           "round": "new WARP IP 2",
           "method": "android,ios",
+          "error": "ERROR: [youtube] Gg1btOFUCq8: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
+        },
+        {
+          "round": "new WARP IP 2",
+          "method": "yt-dlp default",
           "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         },
         {
@@ -264,6 +231,16 @@
           "round": "new WARP IP 3",
           "method": "yt-dlp default",
           "error": "ERROR: [youtube] Gg1btOFUCq8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+        },
+        {
+          "round": "proxy",
+          "method": "android,ios via proxy#1",
+          "error": "ERROR: [youtube:tab] @LahoreNewsOfficial/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7fda4cf9f890>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to co"
+        },
+        {
+          "round": "proxy",
+          "method": "yt-dlp default via proxy#1",
+          "error": "ERROR: [youtube:tab] @LahoreNewsOfficial/live: Unable to download API page: ('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='82.26.212.216', port=6023) at 0x7fda4cec1f90>, 'Connection to 82.26.212.216 timed out. (connect timeout=30.0)')) (caused by ProxyError(\"('Unable to co"
         }
       ]
     },
@@ -282,26 +259,16 @@
         {
           "round": "main",
           "method": "yt-dlp default",
-          "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
-        },
-        {
-          "round": "new WARP IP",
-          "method": "android,ios",
-          "error": "ERROR: [youtube] BkYTpEW9Ktw: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "new WARP IP",
-          "method": "yt-dlp default",
           "error": "ERROR: [youtube] BkYTpEW9Ktw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
         },
         {
-          "round": "new WARP IP 2",
+          "round": "new WARP IP",
           "method": "android,ios",
-          "error": "ERROR: [youtube] BkYTpEW9Ktw: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
+          "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         },
         {
           "round": "new WARP IP 2",
-          "method": "yt-dlp default",
+          "method": "android,ios",
           "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         },
         {
@@ -319,29 +286,19 @@
     {
       "source": "https://www.youtube.com/@BOLNewsofficial/live",
       "name": "BOL News",
-      "kind": "blocked / error",
+      "kind": "wrong country",
       "carried": false,
-      "last_error": "ERROR: [youtube] E22w0mNGfwg: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git",
+      "last_error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US",
       "attempts": [
         {
           "round": "main",
           "method": "android,ios",
-          "error": "ERROR: [youtube] E22w0mNGfwg: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "main",
-          "method": "yt-dlp default",
           "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         },
         {
           "round": "new WARP IP",
           "method": "android,ios",
-          "error": "ERROR: [youtube] E22w0mNGfwg: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "new WARP IP",
-          "method": "yt-dlp default",
-          "error": "ERROR: [youtube] E22w0mNGfwg: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+          "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         },
         {
           "round": "new WARP IP 2",
@@ -351,75 +308,12 @@
         {
           "round": "new WARP IP 2",
           "method": "yt-dlp default",
-          "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
-        },
-        {
-          "round": "new WARP IP 3",
-          "method": "android,ios",
-          "error": "ERROR: [youtube] E22w0mNGfwg: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "new WARP IP 3",
-          "method": "yt-dlp default",
           "error": "ERROR: [youtube] E22w0mNGfwg: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
-        }
-      ]
-    },
-    {
-      "source": "https://www.youtube.com/@JaiMaharashtranews/live",
-      "name": "Jai Maharashtra News",
-      "kind": "blocked / error",
-      "carried": false,
-      "last_error": "ERROR: [youtube] 9JgZFkUBMgQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git",
-      "attempts": [
+        },
         {
-          "round": "main",
+          "round": "new WARP IP 3",
           "method": "android,ios",
-          "error": "ERROR: [youtube] 9JgZFkUBMgQ: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "main",
-          "method": "yt-dlp default",
-          "error": "ERROR: [youtube] 9JgZFkUBMgQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
-        },
-        {
-          "round": "new WARP IP",
-          "method": "android,ios",
-          "error": "ERROR: [youtube] 9JgZFkUBMgQ: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "new WARP IP",
-          "method": "yt-dlp default",
-          "error": "ERROR: [youtube] 9JgZFkUBMgQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
-        }
-      ]
-    },
-    {
-      "source": "https://www.youtube.com/@MadaniChannelUrduLive/live",
-      "name": "Madani Channel Urdu Live",
-      "kind": "blocked / error",
-      "carried": false,
-      "last_error": "ERROR: [youtube] 8hMrHV3oLu4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git",
-      "attempts": [
-        {
-          "round": "main",
-          "method": "android,ios",
-          "error": "ERROR: [youtube] 8hMrHV3oLu4: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "main",
-          "method": "yt-dlp default",
-          "error": "ERROR: [youtube] 8hMrHV3oLu4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
-        },
-        {
-          "round": "new WARP IP",
-          "method": "android,ios",
-          "error": "ERROR: [youtube] 8hMrHV3oLu4: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "new WARP IP",
-          "method": "yt-dlp default",
-          "error": "ERROR: [youtube] 8hMrHV3oLu4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+          "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         }
       ]
     },
@@ -433,19 +327,19 @@
         {
           "round": "main",
           "method": "android,ios",
-          "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
-        },
-        {
-          "round": "new WARP IP",
-          "method": "android,ios",
           "error": "ERROR: [youtube] e2XVSUYh4S0: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
         },
         {
-          "round": "new WARP IP",
+          "round": "main",
           "method": "yt-dlp default",
           "error": "ERROR: [youtube] e2XVSUYh4S0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
         },
         {
+          "round": "new WARP IP",
+          "method": "android,ios",
+          "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
+        },
+        {
           "round": "new WARP IP 2",
           "method": "android,ios",
           "error": "ERROR: [youtube] e2XVSUYh4S0: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
@@ -453,7 +347,7 @@
         {
           "round": "new WARP IP 2",
           "method": "yt-dlp default",
-          "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
+          "error": "ERROR: [youtube] e2XVSUYh4S0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
         },
         {
           "round": "new WARP IP 3",
@@ -470,26 +364,31 @@
     {
       "source": "https://www.youtube.com/@gnnhdofficial/live",
       "name": "GNN",
-      "kind": "blocked / error",
+      "kind": "wrong country",
       "carried": false,
-      "last_error": "ERROR: [youtube] Pzv58lUgiVo: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git",
+      "last_error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US",
       "attempts": [
         {
           "round": "main",
           "method": "android,ios",
+          "error": "ERROR: [youtube] Pzv58lUgiVo: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
+        },
+        {
+          "round": "main",
+          "method": "yt-dlp default",
+          "error": "ERROR: [youtube] Pzv58lUgiVo: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+        },
+        {
+          "round": "new WARP IP",
+          "method": "android,ios",
+          "error": "ERROR: [youtube] Pzv58lUgiVo: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
+        },
+        {
+          "round": "new WARP IP",
+          "method": "yt-dlp default",
           "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         },
         {
-          "round": "new WARP IP",
-          "method": "android,ios",
-          "error": "ERROR: [youtube] Pzv58lUgiVo: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "new WARP IP",
-          "method": "yt-dlp default",
-          "error": "ERROR: [youtube] Pzv58lUgiVo: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
-        },
-        {
           "round": "new WARP IP 2",
           "method": "android,ios",
           "error": "ERROR: [youtube] Pzv58lUgiVo: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
@@ -502,12 +401,7 @@
         {
           "round": "new WARP IP 3",
           "method": "android,ios",
-          "error": "ERROR: [youtube] Pzv58lUgiVo: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "new WARP IP 3",
-          "method": "yt-dlp default",
-          "error": "ERROR: [youtube] Pzv58lUgiVo: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+          "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         }
       ]
     },
@@ -521,19 +415,19 @@
         {
           "round": "main",
           "method": "android,ios",
+          "error": "ERROR: [youtube] CxtDizYfoQE: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
+        },
+        {
+          "round": "main",
+          "method": "yt-dlp default",
+          "error": "ERROR: [youtube] CxtDizYfoQE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+        },
+        {
+          "round": "new WARP IP",
+          "method": "android,ios",
           "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         },
         {
-          "round": "new WARP IP",
-          "method": "android,ios",
-          "error": "ERROR: [youtube] CxtDizYfoQE: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "new WARP IP",
-          "method": "yt-dlp default",
-          "error": "ERROR: [youtube] CxtDizYfoQE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
-        },
-        {
           "round": "new WARP IP 2",
           "method": "android,ios",
           "error": "ERROR: [youtube] CxtDizYfoQE: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
@@ -541,7 +435,7 @@
         {
           "round": "new WARP IP 2",
           "method": "yt-dlp default",
-          "error": "ERROR: [youtube] CxtDizYfoQE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+          "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         },
         {
           "round": "new WARP IP 3",
@@ -589,24 +483,19 @@
         {
           "round": "new WARP IP",
           "method": "android,ios",
-          "error": "ERROR: [youtube] aiod9yHW7kU: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "new WARP IP",
-          "method": "yt-dlp default",
-          "error": "ERROR: [youtube] aiod9yHW7kU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
-        },
-        {
-          "round": "new WARP IP 2",
-          "method": "android,ios",
-          "error": "ERROR: [youtube] aiod9yHW7kU: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "new WARP IP 2",
-          "method": "yt-dlp default",
           "error": "stream locked to country IR - YouTube placed this IP in IR; viewers need US"
         },
         {
+          "round": "new WARP IP 2",
+          "method": "android,ios",
+          "error": "ERROR: [youtube] aiod9yHW7kU: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
+        },
+        {
+          "round": "new WARP IP 2",
+          "method": "yt-dlp default",
+          "error": "ERROR: [youtube] aiod9yHW7kU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
+        },
+        {
           "round": "new WARP IP 3",
           "method": "android,ios",
           "error": "ERROR: [youtube] aiod9yHW7kU: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
@@ -615,35 +504,6 @@
           "round": "new WARP IP 3",
           "method": "yt-dlp default",
           "error": "ERROR: [youtube] aiod9yHW7kU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
-        }
-      ]
-    },
-    {
-      "source": "https://www.youtube.com/@GTCNEWSONLINE/live",
-      "name": "GTC NEWS",
-      "kind": "blocked / error",
-      "carried": false,
-      "last_error": "ERROR: [youtube] uszeZSlMJU4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git",
-      "attempts": [
-        {
-          "round": "main",
-          "method": "android,ios",
-          "error": "ERROR: [youtube] uszeZSlMJU4: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "main",
-          "method": "yt-dlp default",
-          "error": "ERROR: [youtube] uszeZSlMJU4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
-        },
-        {
-          "round": "new WARP IP",
-          "method": "android,ios",
-          "error": "ERROR: [youtube] uszeZSlMJU4: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extract"
-        },
-        {
-          "round": "new WARP IP",
-          "method": "yt-dlp default",
-          "error": "ERROR: [youtube] uszeZSlMJU4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://git"
         }
       ]
     },
